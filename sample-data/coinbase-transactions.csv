@@ -2,7 +2,7 @@ Timestamp,Transaction Type,Asset,Quantity Transacted,Spot Price Currency,Spot Pr
 2021-01-15T15:00:00Z,Buy,BTC,0.2,USD,36000,7200.0,7215.0,15,Bought 0.2 BTC (sample)
 2021-02-20T15:00:00Z,Buy,ETH,2.0,USD,1900,3800.0,3820.0,20,Bought 2.0 ETH (sample)
 2021-04-12T15:00:00Z,Buy,BTC,0.1,USD,60000,6000.0,6025.0,25,Bought 0.1 BTC (sample)
-2021-05-10T09:36:08Z,Buy,ETH,0.5,USD,4100,2050.0,2080.0,30,Bought 0.5 ETH (sample)
+2021-05-12T15:00:00Z,Buy,ETH,0.5,USD,4100,2050.0,2080.0,30,Bought 0.5 ETH (sample)
 2021-06-01T12:00:00Z,Send,BTC,0.25,USD,36500,9125.0,9125.0,0,Sent 0.25 BTC (sample)
 2021-08-03T15:00:00Z,Buy,SOL,20,USD,38,760,770,10,Bought 20 SOL (sample)
 2021-09-01T00:00:00Z,Staking Income,ETH,0.01,USD,3800,38,38,0,Staking reward (sample)

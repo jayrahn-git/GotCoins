@@ -115,11 +115,11 @@ test('Coinbase transaction history', () => {
   const csv = [
     'You can use this transaction report to inform your likely tax obligations.',
     'Timestamp,Transaction Type,Asset,Quantity Transacted,Spot Price Currency,Spot Price at Transaction,Subtotal,Total (inclusive of fees and/or spread),Fees and/or Spread,Notes',
-    '2021-05-10T09:36:08Z,Buy,ETH,0.5,USD,4000,2000,2030,30,Bought 0.5 ETH for $2030 USD',
-    '2021-06-10T09:36:08Z,Sell,ETH,0.1,USD,2500,250,245,5,Sold',
-    '2021-07-10T09:36:08Z,Convert,ETH,0.1,USD,2000,200,202,2,"Converted 0.1 ETH to 199.5 USDC"',
-    '2021-08-10T09:36:08Z,Send,ETH,0.2,USD,3000,600,600,0,Sent to Ledger',
-    '2021-09-10T09:36:08Z,Rewards Income,ETH,0.01,USD,3000,30,30,0,Staking',
+    '2021-04-03T11:20:00Z,Buy,ETH,0.5,USD,4000,2000,2030,30,Bought 0.5 ETH for $2030 USD',
+    '2021-06-04T11:20:00Z,Sell,ETH,0.1,USD,2500,250,245,5,Sold',
+    '2021-07-05T11:20:00Z,Convert,ETH,0.1,USD,2000,200,202,2,"Converted 0.1 ETH to 199.5 USDC"',
+    '2021-08-06T11:20:00Z,Send,ETH,0.2,USD,3000,600,600,0,Sent to Ledger',
+    '2021-09-07T11:20:00Z,Rewards Income,ETH,0.01,USD,3000,30,30,0,Staking',
   ].join('\n');
   const p = parseFile(csv, { fileName: 'cb.csv', warn });
   assert.equal(p.format, 'Coinbase transaction history');
@@ -140,40 +140,40 @@ test('Coinbase order history fills', () => {
 
 test('Ledger Live, old and new layouts', () => {
   const oldCsv = 'Operation Date,Currency Ticker,Operation Type,Operation Amount,Operation Fees,Operation Hash,Account Name,Account xpub,Countervalue Ticker,Countervalue at Operation Date,Countervalue at CSV Export\n' +
-    '2022-01-19T02:46:45.000Z,SOL,IN,0.05,0,abc,Solana 1,xpub,USD,7.08,0.9\n' +
-    '2022-02-19T02:46:45.000Z,SOL,OUT,1.00001,0.00001,def,Solana 1,xpub,USD,100,90';
+    '2022-03-02T08:00:00.000Z,SOL,IN,0.3,0,abc,Solana 1,xpub,USD,30,45\n' +
+    '2022-04-02T08:00:00.000Z,SOL,OUT,1.00001,0.00001,def,Solana 1,xpub,USD,100,90';
   const p = parseFile(oldCsv, { fileName: 'ledger.csv', warn });
   assert.equal(p.format, 'Ledger Live operations');
   assert.deepEqual(p.rows.map(r => r.kind), ['receive', 'send', 'fee']);
   close(p.rows[1].qty, 1, 'sent excludes fee');
   assert.equal(p.rows[0].wallet, 'Ledger: Solana 1');
   const newCsv = 'Operation Date,Status,Currency Ticker,Operation Type,Operation Amount,Operation Fees,Operation Hash,Account Name,Account xpub,Countervalue Ticker,Countervalue at Operation Date,Countervalue at CSV Export\n' +
-    '2022-01-19T02:46:45.000Z,Confirmed,SOL,IN,0.05,0,abc,Solana 1,xpub,USD,7.08,9.63\n' +
-    '2022-01-20T02:46:45.000Z,Failed,SOL,OUT,0.05,0,abc2,Solana 1,xpub,USD,7.08,9.63';
+    '2022-03-02T08:00:00.000Z,Confirmed,SOL,IN,0.3,0,abc,Solana 1,xpub,USD,30,45\n' +
+    '2022-03-03T08:00:00.000Z,Failed,SOL,OUT,0.3,0,abc2,Solana 1,xpub,USD,30,45';
   const q = parseFile(newCsv, { fileName: 'ledger.csv', warn });
   assert.equal(q.rows.length, 1);
 });
 
 test('BlockFi and Voyager (CoinTracker format)', () => {
   const b = parseFile('Trade ID,Date,Buy Quantity,Buy Currency,Sold Quantity,Sold Currency,Rate Amount,Rate Currency,Type,Frequency,Destination\n' +
-    'x1,2022-07-01 04:26:38,0.0002119,btc,4.21,usdc,19867.92,usdc,Trade,One Time,Wallet', { fileName: 'blockfi.csv', warn });
+    'x1,2022-08-15 10:00:00,0.001,btc,24,usdc,24000,usdc,Trade,One Time,Wallet', { fileName: 'blockfi.csv', warn });
   assert.equal(b.format, 'BlockFi trading history');
-  assert.deepEqual(b.rows.map(r => `${r.kind}:${r.asset}:${r.usd}`), ['sell:USDC:4.21', 'buy:BTC:4.21']);
+  assert.deepEqual(b.rows.map(r => `${r.kind}:${r.asset}:${r.usd}`), ['sell:USDC:24', 'buy:BTC:24']);
   const v = parseFile('Date,Received Quantity,Received Currency,Sent Quantity,Sent Currency,Fee Amount,Fee Currency,Tag\n' +
-    '11/05/2021,2000,USDC,2000,USD,0,USD,Bought Crypto\n11/06/2021,0.5,ETH,,,,,staking', { fileName: 'Voyager.csv', warn });
+    '03/14/2021,500,USDC,500,USD,0,USD,Bought Crypto\n03/15/2021,0.5,ETH,,,,,staking', { fileName: 'Voyager.csv', warn });
   assert.equal(v.format, 'CoinTracker format');
   assert.equal(v.rows[0].wallet, 'Voyager');
-  assert.deepEqual(v.rows.map(r => `${r.kind}:${r.asset}:${r.usd}`), ['buy:USDC:2000', 'income:ETH:null']);
+  assert.deepEqual(v.rows.map(r => `${r.kind}:${r.asset}:${r.usd}`), ['buy:USDC:500', 'income:ETH:null']);
 });
 
 test('Coinbase deposit date with time zone', () => {
-  assert.equal(parseCoinbaseDate('Aug 07, 2022 - 01:01:59 pm PDT'), Date.UTC(2022, 7, 7, 20, 1, 59));
-  assert.equal(parseCoinbaseDate('Dec 01, 2022 - 11:47:49 pm PST'), Date.UTC(2022, 11, 2, 7, 47, 49));
+  assert.equal(parseCoinbaseDate('Jun 03, 2023 - 02:15:00 pm\u00a0PDT'), Date.UTC(2023, 5, 3, 21, 15, 0));
+  assert.equal(parseCoinbaseDate('Jan 10, 2023 - 11:30:00 pm PST'), Date.UTC(2023, 0, 11, 7, 30, 0));
 });
 
 test('combine dedupes overlapping exports', () => {
   const csv = 'Timestamp,Transaction Type,Asset,Quantity Transacted,Spot Price Currency,Spot Price at Transaction,Subtotal,Total (inclusive of fees and/or spread),Fees and/or Spread,Notes\n' +
-    '2021-05-10T09:36:08Z,Buy,ETH,0.5,USD,4000,2000,2030,30,x';
+    '2021-04-03T11:20:00Z,Buy,ETH,0.5,USD,4000,2000,2030,30,x';
   const a = parseFile(csv, { fileName: 'a.csv', warn });
   const b = parseFile(csv, { fileName: 'b.csv', warn });
   assert.equal(combine([a, b], warn).txs.length, 1);
