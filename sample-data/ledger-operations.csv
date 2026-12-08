@@ -1,0 +1,6 @@
+Operation Date,Status,Currency Ticker,Operation Type,Operation Amount,Operation Fees,Operation Hash,Account Name,Account xpub,Countervalue Ticker,Countervalue at Operation Date,Countervalue at CSV Export
+2021-06-01T12:40:00.000Z,Confirmed,BTC,IN,0.2496,0,sample-hash-1,Bitcoin 1,sample-xpub,USD,9110.4,0
+2022-01-18T20:05:00.000Z,Confirmed,SOL,IN,9.99,0,sample-hash-2,Solana 1,sample-xpub,USD,1398.6,0
+2022-07-01T00:00:00.000Z,Confirmed,SOL,REWARD,0.12,0,sample-hash-3,Solana 1,sample-xpub,USD,4.0,0
+2023-08-01T00:00:00.000Z,Confirmed,SOL,OUT,2.000005,5e-06,sample-hash-4,Solana 1,sample-xpub,USD,48,0
+2024-05-01T12:30:00.000Z,Confirmed,ETH,IN,0.4995,0,sample-hash-5,Ethereum 1,sample-xpub,USD,1498.5,0

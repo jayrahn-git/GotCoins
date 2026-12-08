@@ -1,0 +1,8 @@
+# Never commit personal financial data to this public repo.
+*.xlsx
+*.xls
+data/
+private/
+/*.csv
+node_modules/
+.DS_Store
