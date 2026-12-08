@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>GotCoins</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23f2a600%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2716%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27700%27 fill=%27%23fff%27%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>GotCoins</h1>
+    <div class="controls">
+      <label>HIFO
+        <select id="mode" title="How HIFO chooses lots across wallets">
+          <option value="hybrid">Pooled before 2025, per wallet after</option>
+          <option value="pooled">Pooled across all wallets</option>
+          <option value="wallet">Per wallet, all years</option>
+        </select>
+      </label>
+      <label class="button">Load files<input id="file-input" type="file" multiple accept=".csv,.xlsx,.json" hidden></label>
+      <button id="btn-connect" type="button">Connect data repo</button>
+      <button id="btn-disconnect" type="button" class="quiet" title="Forget the token and cached prices on this device">Disconnect</button>
+    </div>
+  </header>
+  <p id="status" class="status" role="status"></p>
+  <p id="sample-banner" class="banner" hidden>Showing made-up sample data, not real holdings.</p>
+
+  <main>
+    <section id="empty" class="empty">
+      <h2>Connect your data</h2>
+      <p>Your transactions stay in your private GitHub repo. This page reads them in your browser with a read-only token that is saved only on this device. Nothing is uploaded anywhere else.</p>
+      <div class="empty-actions">
+        <button id="btn-connect-2" type="button" class="primary">Connect data repo</button>
+        <button id="btn-sample-2" type="button">Try sample data</button>
+      </div>
+      <p class="muted">Or drop Coinbase, Ledger Live, BlockFi or CoinTracker-format exports (.csv or .xlsx) anywhere on this page.</p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div id="tiles" class="tiles"></div>
+
+      <article class="card wide">
+        <h2>Portfolio value over time</h2>
+        <p class="sub">Daily value of what you held, by coin. The dashed line is what those coins cost you.</p>
+        <div class="chart-box tall"><canvas id="value-chart" aria-label="Portfolio value over time"></canvas></div>
+      </article>
+
+      <div class="grid2">
+        <article class="card">
+          <h2>Holdings by coin and wallet</h2>
+          <p class="sub">Current value of each coin, split by where it sits.</p>
+          <div class="chart-box"><canvas id="holdings-chart" aria-label="Holdings by coin and wallet"></canvas></div>
+        </article>
+        <article class="card">
+          <h2>Realized gains by year</h2>
+          <p class="sub">HIFO gains and losses from sales and conversions, split by holding period.</p>
+          <div class="chart-box"><canvas id="years-chart" aria-label="Realized gains by year"></canvas></div>
+        </article>
+      </div>
+
+      <article class="card wide">
+        <div class="card-head">
+          <h2>Activity</h2>
+          <select id="activity-coin" aria-label="Coin"></select>
+        </div>
+        <p class="sub">Your buys and sells against the coin's daily price.</p>
+        <div class="chart-box tall"><canvas id="activity-chart" aria-label="Buys and sells over price"></canvas></div>
+      </article>
+
+      <article class="card wide"><h2>Holdings</h2><div id="holdings-table" class="table-wrap"></div></article>
+      <article class="card wide"><h2>Gains by year</h2><div id="years-table" class="table-wrap"></div></article>
+
+      <article class="card wide">
+        <div class="card-head"><h2>Sales and lots used</h2><select id="disp-coin" aria-label="Coin"></select></div>
+        <div id="disp-table" class="table-wrap scroll"></div>
+      </article>
+
+      <article class="card wide">
+        <div class="card-head"><h2>Transactions</h2><select id="tx-coin" aria-label="Coin"></select></div>
+        <div id="tx-table" class="table-wrap scroll"></div>
+      </article>
+
+      <div class="grid2">
+        <article class="card">
+          <h2>Check against your wallets</h2>
+          <p class="sub">Units computed for each wallet. They should match what Coinbase and Ledger Live show today.</p>
+          <p id="transfer-summary" class="muted"></p>
+          <div id="recon-table" class="table-wrap scroll"></div>
+        </article>
+        <article class="card">
+          <h2>Needs attention <span id="warn-count" class="badge"></span></h2>
+          <ul id="warnings" class="warnings"></ul>
+          <h3>Files read</h3>
+          <div id="files-table" class="table-wrap"></div>
+        </article>
+      </div>
+      <p class="muted footnote">A tracking tool, not tax advice. Prices from Coinbase Exchange and CoinGecko public APIs.
+        <button id="btn-sample" type="button" class="link">Load sample data</button></p>
+    </section>
+  </main>
+
+  <dialog id="connect-dialog">
+    <form id="connect-form" method="dialog">
+      <h2>Connect your private data repo</h2>
+      <p class="muted">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>
+        with access to only your data repo, permission <b>Contents: Read-only</b>, and an expiry date. It is saved in this browser only.</p>
+      <label>Owner<input id="gh-owner" required autocomplete="off" placeholder="your-github-username"></label>
+      <label>Repository<input id="gh-repo" required autocomplete="off" placeholder="your-private-data-repo"></label>
+      <label>Branch<input id="gh-branch" autocomplete="off" value="main"></label>
+      <label>Token<input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_… (leave blank to keep the saved one)"></label>
+      <div class="dialog-actions">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="save" class="primary">Connect</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="drop-hint">Drop files to load them</div>
+</body>
+</html>
